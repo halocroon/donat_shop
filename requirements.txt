@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+alembic
+bcrypt
+PyJWT
+python-multipart
+pytest
+httpx
+loguru

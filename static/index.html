@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DonatHub — донат и пополнение для игр</title>
+    <script>
+        try {
+            document.documentElement.dataset.theme = localStorage.getItem("theme") || "light"
+        } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="header-top">
+            <a class="logo" href="#home">Donat<span>Hub</span></a>
+            <input class="search" id="search" type="search" placeholder="Найти игру или товар" aria-label="Поиск">
+            <div class="actions">
+                <button class="btn ghost" id="settingsBtn" type="button">Настройки</button>
+                <div class="auth" id="auth"></div>
+            </div>
+        </div>
+        <nav class="nav">
+            <a href="#home">Главная</a>
+            <a href="#topup">Пополнение</a>
+            <a href="#donate">Донат</a>
+            <a href="#games">Игры</a>
+            <a href="#accounts">Аккаунты</a>
+            <a href="#subs">Подписки</a>
+        </nav>
+    </header>
+
+    <main>
+        <div id="home">
+            <section class="banner">
+                <img src="/static/img/banner.jpg" alt="" onerror="this.remove()">
+                <div class="banner-text">
+                    <h1>Пополни Steam или закинь донат за пару минут</h1>
+                    <p>Донат зачисляется сразу, на аккаунты и предметы действует возврат.</p>
+                </div>
+            </section>
+
+            <section class="block" id="results" hidden>
+                <h2 id="resultsTitle"></h2>
+                <div class="grid" id="grid-results"></div>
+            </section>
+
+            <section class="block" id="topup">
+                <h2>Пополнение кошелька</h2>
+                <p class="hint">Укажи, сколько хочешь получить на аккаунт, справа появится сумма к оплате.</p>
+                <div class="topup-grid">
+                    <article class="topup-card" data-platform="steam">
+                        <div class="topup-head">
+                            <h3>Steam</h3><span class="badge">комиссия 10%</span></div>
+                        <div class="convert">
+                            <label class="field"><span>Получишь на аккаунт, ₽</span>
+                <input type="number" min="100" max="15000" step="50" value="1000" inputmode="numeric"></label>
+                            <span class="arrow" aria-hidden="true">→</span>
+                            <div class="field"><span>К оплате</span>
+                                <div class="total">—</div>
+                            </div>
+                        </div>
+                        <p class="err"></p>
+                        <button class="btn wide topup-btn" type="button">Пополнить</button>
+                    </article>
+
+                    <article class="topup-card" data-platform="epic">
+                        <div class="topup-head">
+                            <h3>Epic Games</h3><span class="badge">комиссия 10%</span></div>
+                        <div class="convert">
+                            <label class="field"><span>Получишь на аккаунт, ₽</span>
+                <input type="number" min="100" max="15000" step="50" value="1000" inputmode="numeric"></label>
+                            <span class="arrow" aria-hidden="true">→</span>
+                            <div class="field"><span>К оплате</span>
+                                <div class="total">—</div>
+                            </div>
+                        </div>
+                        <p class="err"></p>
+                        <button class="btn wide topup-btn" type="button">Пополнить</button>
+                    </article>
+                </div>
+            </section>
+
+            <section class="block" id="donate">
+                <h2>Игровой донат</h2>
+                <p class="hint">Выбери игру. Валюта зачисляется на аккаунт, возврат не предусмотрен.</p>
+                <div class="tiles" id="tiles"></div>
+            </section>
+
+            <section class="block" id="games">
+                <h2>Игры</h2>
+                <div class="grid" id="grid-games"></div>
+            </section>
+
+            <section class="block" id="accounts">
+                <h2>Аккаунты и игровые предметы</h2>
+                <p class="hint">Если товар не подошёл, его можно вернуть.</p>
+                <div class="grid" id="grid-accounts"></div>
+            </section>
+
+            <section class="block" id="subs">
+                <h2>Подписки</h2>
+                <div class="grid" id="grid-subs"></div>
+            </section>
+        </div>
+
+        <div id="gameView" hidden>
+            <a class="back" href="#home">← На главную</a>
+            <div class="game-head">
+                <div id="gameLogo"></div>
+                <h1 id="gameTitle"></h1>
+            </div>
+            <section class="block">
+                <h2>Донат</h2>
+                <p class="hint">Валюта зачисляется на аккаунт, возврат не предусмотрен.</p>
+                <div class="grid" id="grid-game-donate"></div>
+            </section>
+            <section class="block" id="gameAccountsBlock">
+                <h2>Аккаунты и предметы</h2>
+                <p class="hint">Если товар не подошёл, его можно вернуть.</p>
+                <div class="grid" id="grid-game-accounts"></div>
+            </section>
+        </div>
+    </main>
+
+    <dialog id="authDialog">
+        <div class="tabs">
+            <button class="tab active" id="tabLogin" type="button">Вход</button>
+            <button class="tab" id="tabRegister" type="button">Регистрация</button>
+        </div>
+        <label>Логин <input id="fUser" autocomplete="username"></label>
+        <label>Пароль <input id="fPass" type="password" autocomplete="current-password"></label>
+        <label id="fPass2Label" hidden>Повтори пароль <input id="fPass2" type="password" autocomplete="new-password"></label>
+        <p class="error" id="authError"></p>
+        <div class="row">
+            <button class="btn" id="authSubmit" type="button">Войти</button>
+            <button class="btn ghost" id="doClose" type="button">Закрыть</button>
+        </div>
+    </dialog>
+
+    <dialog id="settingsDialog">
+        <h3>Настройки сайта</h3>
+        <p class="hint">Тема оформления</p>
+        <div class="tabs">
+            <button class="tab seg-btn" data-theme="light" type="button">Светлая</button>
+            <button class="tab seg-btn" data-theme="dark" type="button">Тёмная</button>
+        </div>
+        <div class="row">
+            <button class="btn ghost" id="settingsClose" type="button">Закрыть</button>
+        </div>
+    </dialog>
+    <button class="btn chat-fab" id="chatFab" type="button">Поддержка</button>
+    <aside class="chat" id="chat" hidden>
+        <div class="chat-head">
+            <strong>Поддержка</strong>
+            <button class="chat-close" id="chatClose" type="button" aria-label="Закрыть">×</button>
+        </div>
+        <div class="chat-log" id="chatLog"></div>
+        <p class="error" id="chatError"></p>
+        <div class="chat-form">
+            <input id="chatInput" maxlength="1000" placeholder="Напиши вопрос" autocomplete="off">
+            <button class="btn" id="chatSend" type="button">Отправить</button>
+        </div>
+    </aside>
+
+    <script src="/static/app.js"></script>
+</body>
+
+</html>
